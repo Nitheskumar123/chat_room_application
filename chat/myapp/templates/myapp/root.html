@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{% static 'myapp/apple.svg'%}" type="svg">
+    <title>CHAT ROOMS</title>
+</head>
+<body>
+    <h1>{{chat_room.name}}</h1>
+    <div id="div1">
+        {% for message in messages %}
+            <p>{{message.user}}:{{message.message_content}}</p>
+        {%endfor%}
+    </div>
+    <form method="POST">
+        {% csrf_token %}
+        <input id="messageInput" type="text" name="message" placeholder="Enter the message">
+        <button id='btn' type="submit"> Submit</button>
+    </form>
+    {{chat_room.slug|json_script:"json_chatroomname"}}
+    {{request.user.username|json_script:"json_username"}}
+
+    
+</body>
+<script>
+    const chatroomname=JSON.parse(document.getElementById('json_chatroomname').textContent);
+    const username = JSON.parse(document.getElementById('json_username').textContent);
+
+    console.log(chatroomname);
+    const chatsocket = new WebSocket(
+        'ws://' + window.location.host + '/ws/' + chatroomname + '/'
+    );
+    chatsocket.onmessage=function(e){
+        const data=JSON.parse(e.data);
+        if(data.message){
+            let html=data.username+":"+data.message+'</br>';
+            document.getElementById('div1').innerHTML+=html;
+        }
+        console.log('this is a msg');
+    }
+    chatsocket.onclose=function(e){
+        console.log('socket_closed');
+    }
+    document.getElementById('btn').onclick = function(e) {
+        e.preventDefault()
+        let messageInput=document.getElementById('messageInput');
+        let message=messageInput.value;
+        console.log(message);
+        chatsocket.send(JSON.stringify({
+            'message':message,
+            'username':username,
+            'room':chatroomname
+        }))
+        messageInput.value="";
+    }
+</script>
+</html>

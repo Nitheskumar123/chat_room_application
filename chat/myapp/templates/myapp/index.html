@@ -1,0 +1,17 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{% static 'myapp/apple.svg'%}" type="svg">
+    <title>CHAT ROOMS</title>
+</head>
+<body>
+    <h1>CHAT ROOMS</h1>
+    {% for chat_room in chat_rooms%}
+    <a href="{% url 'chat_room' chat_room.slug%}">{{chat_room.name}}</a><br>
+    {%endfor%}
+    
+</body>
+</html>
